@@ -51,6 +51,8 @@ impl LanguageMethods for Csharp {
                 | "issue-1433.wit"
                 | "named-fixed-length-list.wit"
                 | "unions.wit"
+                | "world-export-resource.wit"
+                | "world-export-resource-only.wit"
         )
     }
 

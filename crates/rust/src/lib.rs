@@ -1304,14 +1304,19 @@ impl WorldGenerator for RustWasm {
         }
 
         for item in world.exports.values() {
-            let WorldItem::Interface { id, .. } = item else {
-                continue;
-            };
-            for id in resolve.interfaces[*id].types.values().copied() {
-                let TypeDefKind::Resource = &resolve.types[id].kind else {
-                    continue;
-                };
-                assert!(self.exported_resources.insert(id));
+            match item {
+                WorldItem::Interface { id, .. } => {
+                    for id in resolve.interfaces[*id].types.values().copied() {
+                        let TypeDefKind::Resource = &resolve.types[id].kind else {
+                            continue;
+                        };
+                        assert!(self.exported_resources.insert(id));
+                    }
+                }
+                WorldItem::Type { id, .. } => {
+                    assert!(self.exported_resources.insert(*id));
+                }
+                WorldItem::Function(_) => {}
             }
         }
 
@@ -1497,6 +1502,27 @@ impl WorldGenerator for RustWasm {
         let mut r#gen = self.interface(Identifier::World(world), "$root", resolve, true)?;
         for (name, ty) in to_define {
             r#gen.define_type(name, *ty);
+        }
+        let src = r#gen.finish();
+        self.src.push_str(&src);
+        Ok(())
+    }
+
+    fn export_types(
+        &mut self,
+        resolve: &Resolve,
+        world: WorldId,
+        types: &[(&str, TypeId)],
+        _files: &mut Files,
+    ) -> Result<()> {
+        for (_, ty_id) in types {
+            self.generated_types
+                .insert(full_wit_type_name(resolve, *ty_id));
+        }
+        let mut r#gen =
+            self.interface(Identifier::World(world), "[export]$root", resolve, false)?;
+        for (name, ty_id) in types {
+            r#gen.define_type(name, *ty_id);
         }
         let src = r#gen.finish();
         self.src.push_str(&src);

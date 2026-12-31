@@ -1022,12 +1022,11 @@ pub fn imported_types_used_by_exported_interfaces(
     let mut exported_interfaces = HashSet::new();
     for (_, export) in resolve.worlds[world].exports.iter() {
         match export {
-            WorldItem::Function(_) => {}
+            WorldItem::Function(_) | WorldItem::Type { .. } => {}
             WorldItem::Interface { id, .. } => {
                 exported_interfaces.insert(*id);
                 live_export_types.add_interface(resolve, *id)
             }
-            WorldItem::Type { .. } => unreachable!(),
         }
     }
 

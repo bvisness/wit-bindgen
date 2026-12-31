@@ -1,0 +1,6 @@
+package example:composition;
+
+let test = new test:test { ... };
+let runner = new test:runner { ...test, ... };
+
+export runner...;

@@ -124,7 +124,9 @@ impl LanguageMethods for MoonBit {
         config: &crate::config::WitConfig,
         _args: &[String],
     ) -> bool {
-        config.error_context || name.starts_with("unions.wit")
+        config.error_context
+            || name.starts_with("unions.wit")
+            || name.starts_with("world-export-resource")
     }
 
     fn verify(&self, runner: &Runner, verify: &crate::Verify) -> anyhow::Result<()> {

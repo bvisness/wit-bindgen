@@ -42,7 +42,10 @@ impl LanguageMethods for Go {
         if config.error_context {
             return true;
         }
-        if name.starts_with("named-fixed-length-list.wit") || name.starts_with("unions.wit") {
+        if name.starts_with("named-fixed-length-list.wit")
+            || name.starts_with("unions.wit")
+            || name.starts_with("world-export-resource")
+        {
             return true;
         }
         if !runner.go_async_supported() {

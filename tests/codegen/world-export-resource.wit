@@ -1,0 +1,61 @@
+package foo:bar;
+
+interface i {
+  resource from-interface;
+}
+
+world w {
+  use i.{from-interface};
+
+  resource imported {
+    constructor();
+    get: func() -> u32;
+  }
+
+  type list-of-imported = list<imported>;
+
+  import import-func: func(x: imported) -> borrowed-record;
+
+  record borrowed-record {
+    x: imported,
+  }
+
+  /// An exported resource.
+  export resource a {
+    /// A constructor.
+    constructor(x: u32);
+    /// A method.
+    get: func() -> u32;
+    get-string: func(x: string) -> string;
+    combine: func(other: borrow<a>, consumed: a) -> a;
+    with-imported: func(x: borrow<imported>) -> imported;
+    async-method: async func(x: string) -> string;
+    /// A static function.
+    make: static func(x: borrow<b>) -> a;
+    async-static: static async func(x: a) -> a;
+  }
+
+  export resource b {
+    constructor(x: string) -> result<b, string>;
+  }
+
+  /// A resource with no functions at all.
+  export resource kebab-case-empty;
+
+  export take-own: func(x: a) -> a;
+  export take-borrow: func(x: borrow<a>);
+  export take-option: func(x: option<borrow<a>>) -> option<a>;
+  export take-list: func(x: list<a>, y: list<borrow<b>>) -> list<b>;
+  export return-result: func() -> result<kebab-case-empty, a>;
+  export take-tuple: func(x: tuple<a, borrow<b>, imported>) -> tuple<a, imported>;
+  export take-stream: func(x: stream<a>) -> stream<a>;
+  export take-future: async func(x: future<b>) -> future<b>;
+  export take-mixed: func(x: borrow<a>, y: list-of-imported, z: from-interface) -> imported;
+
+  export exported-interface: interface {
+    resource a {
+      constructor();
+      get: func() -> u32;
+    }
+  }
+}

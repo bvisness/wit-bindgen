@@ -37,6 +37,7 @@ impl LanguageMethods for D {
             || name == "map-in-world.wit"
             || name == "map-named-wit-map.wit"
             || name.starts_with("unions.wit")
+            || name.starts_with("world-export-resource")
     }
 
     fn default_bindgen_args_for_codegen(&self) -> &[&str] {

@@ -140,6 +140,31 @@ impl<'i> InterfaceGenerator<'i> {
         self.r#gen.world.unwrap()
     }
 
+    /// Returns the resources exported from `interface`, or the ones exported
+    /// directly from the world if `interface` is `None`.
+    fn exported_resources(&self, interface: Option<InterfaceId>) -> Vec<(&'i str, TypeId)> {
+        let resolve = self.resolve;
+        let mut resources = Vec::new();
+        match interface {
+            Some(id) => {
+                for (name, id) in resolve.interfaces[id].types.iter() {
+                    if let TypeDefKind::Resource = resolve.types[*id].kind {
+                        resources.push((name.as_str(), *id));
+                    }
+                }
+            }
+            None => {
+                for item in resolve.worlds[self.world()].exports.values() {
+                    if let WorldItem::Type { id, .. } = item {
+                        let name = resolve.types[*id].name.as_deref().unwrap();
+                        resources.push((name, *id));
+                    }
+                }
+            }
+        }
+        resources
+    }
+
     pub(super) fn generate_exports<'a>(
         &mut self,
         interface: Option<(InterfaceId, &WorldKey)>,
@@ -147,20 +172,13 @@ impl<'i> InterfaceGenerator<'i> {
     ) -> Result<String> {
         let mut traits = BTreeMap::new();
         let mut funcs_to_export = Vec::new();
-        let mut resources_to_drop = Vec::new();
+        let resources = self.exported_resources(interface.map(|p| p.0));
 
         traits.insert(None, ("Guest".to_string(), Vec::new()));
 
-        if let Some((id, _)) = interface {
-            for (name, id) in self.resolve.interfaces[id].types.iter() {
-                match self.resolve.types[*id].kind {
-                    TypeDefKind::Resource => {}
-                    _ => continue,
-                }
-                resources_to_drop.push(name);
-                let camel = name.to_upper_camel_case();
-                traits.insert(Some(*id), (format!("Guest{camel}"), Vec::new()));
-            }
+        for (name, id) in resources.iter() {
+            let camel = name.to_upper_camel_case();
+            traits.insert(Some(*id), (format!("Guest{camel}"), Vec::new()));
         }
 
         for func in funcs {
@@ -211,11 +229,8 @@ impl<'i> InterfaceGenerator<'i> {
             uwriteln!(self.src, "pub trait {trait_name}: {rt}::Resource {{");
             let resource = resource.unwrap();
             let resource_name = self.resolve.types[resource].name.as_ref().unwrap();
-            let (_, interface_name) = interface.unwrap();
-            let module = self.resolve.name_world_key(interface_name);
-            let wasm_import_module = format!("[export]{module}");
             let import_new = crate::declare_import(
-                &wasm_import_module,
+                self.wasm_import_module,
                 &format!("[resource-new]{resource_name}"),
                 "new",
                 &[abi::WasmType::Pointer],
@@ -223,7 +238,7 @@ impl<'i> InterfaceGenerator<'i> {
                 self.r#gen.runtime_path(),
             );
             let import_rep = crate::declare_import(
-                &wasm_import_module,
+                self.wasm_import_module,
                 &format!("[resource-rep]{resource_name}"),
                 "rep",
                 &[abi::WasmType::I32],
@@ -357,15 +372,13 @@ macro_rules! {macro_name} {{
             };
             self.generate_raw_cabi_export(func, &ty, "$($path_to_types)*", async_);
         }
-        for name in resources_to_drop {
-            let module = match self.identifier {
-                Identifier::Interface(_, key) => self.resolve.name_world_key(key),
-                Identifier::World(_) | Identifier::StreamOrFuturePayload => {
-                    unreachable!()
-                }
+        for (name, _) in resources {
+            let export_name = match interface {
+                Some((_, key)) => format!("{}#[dtor]{name}", self.resolve.name_world_key(key)),
+                None => format!("[dtor]{name}"),
             };
             let camel = name.to_upper_camel_case();
-            let attrs = self.core_export_attrs(&format!("{module}#[dtor]{name}"));
+            let attrs = self.core_export_attrs(&export_name);
             uwriteln!(
                 self.src,
                 r#"
@@ -1458,27 +1471,18 @@ unsafe fn call_import(&mut self, _params: Self::ParamsLower, _results: *mut u8) 
 
         let mut extra_trait_items = String::new();
         let guest_trait = match interface {
-            Some((id, _)) => {
-                let path = self.path_to_interface(id).unwrap();
-                for (name, id) in self.resolve.interfaces[id].types.iter() {
-                    match self.resolve.types[*id].kind {
-                        TypeDefKind::Resource => {}
-                        _ => continue,
-                    }
-                    let camel = name.to_upper_camel_case();
-                    uwriteln!(extra_trait_items, "type {camel} = Stub;");
-
-                    let resource_methods = funcs.remove(&Some(*id)).unwrap_or(Vec::new());
-                    let trait_name = format!("{path}::Guest{camel}");
-                    self.generate_stub_impl(&trait_name, "", &resource_methods, interface);
-                }
-                format!("{path}::Guest")
-            }
-            None => {
-                assert!(funcs.is_empty());
-                "Guest".to_string()
-            }
+            Some((id, _)) => format!("{}::Guest", self.path_to_interface(id).unwrap()),
+            None => "Guest".to_string(),
         };
+        for (name, id) in self.exported_resources(interface.map(|p| p.0)) {
+            let camel = name.to_upper_camel_case();
+            uwriteln!(extra_trait_items, "type {camel} = Stub;");
+
+            let resource_methods = funcs.remove(&Some(id)).unwrap_or(Vec::new());
+            let trait_name = format!("{guest_trait}{camel}");
+            self.generate_stub_impl(&trait_name, "", &resource_methods, interface);
+        }
+        assert!(funcs.is_empty());
 
         if !root_methods.is_empty() || !extra_trait_items.is_empty() {
             self.generate_stub_impl(&guest_trait, &extra_trait_items, &root_methods, interface);
@@ -2877,7 +2881,7 @@ impl<'a> wit_bindgen_core::InterfaceGenerator<'a> for InterfaceGenerator<'a> {
         let camel = to_upper_camel_case(name);
         let resource = self.path_to_resource();
 
-        let wasm_import_module = if self.in_import {
+        if self.in_import {
             // Imported resources are a simple wrapper around `Resource<T>` in
             // the `wit-bindgen` crate.
             uwriteln!(
@@ -2909,13 +2913,7 @@ impl<'a> wit_bindgen_core::InterfaceGenerator<'a> for InterfaceGenerator<'a> {
                     }}
                 "#
             );
-            self.wasm_import_module.to_string()
         } else {
-            let module = match self.identifier {
-                Identifier::Interface(_, key) => self.resolve.name_world_key(key),
-                Identifier::World(_) => unimplemented!("resource exports from worlds"),
-                Identifier::StreamOrFuturePayload => unreachable!(),
-            };
             let rt = self.r#gen.runtime_path();
             uwriteln!(
                 self.src,
@@ -2981,7 +2979,7 @@ impl {camel} {{
     // so guard against using it with two different types here.
     #[doc(hidden)]
     fn type_guard<T: {rt}::Resource>() {{
-        use core::any::TypeId;
+        use ::core::any::TypeId;
         static mut LAST_TYPE: Option<TypeId> = None;
         unsafe {{
             assert!(!cfg!(target_feature = "atomics"));
@@ -3013,7 +3011,7 @@ impl {camel} {{
 #[repr(transparent)]
 pub struct {camel}Borrow<'a> {{
     rep: *const u8,
-    _marker: core::marker::PhantomData<&'a {camel}>,
+    _marker: ::core::marker::PhantomData<&'a {camel}>,
 }}
 
 impl<'a> {camel}Borrow<'a>{{
@@ -3021,7 +3019,7 @@ impl<'a> {camel}Borrow<'a>{{
     pub unsafe fn lift(rep: *const u8) -> Self {{
         Self {{
             rep,
-            _marker: core::marker::PhantomData,
+            _marker: ::core::marker::PhantomData,
         }}
     }}
 
@@ -3041,12 +3039,11 @@ impl<'a> {camel}Borrow<'a>{{
 }}
                 "#
             );
-            format!("[export]{module}")
-        };
+        }
 
         let wasm_resource = self.path_to_wasm_resource();
         let intrinsic = crate::declare_import(
-            &wasm_import_module,
+            self.wasm_import_module,
             &format!("[resource-drop]{name}"),
             "drop",
             &[abi::WasmType::I32],

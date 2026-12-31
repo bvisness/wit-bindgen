@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 pub use wit_parser;
 use wit_parser::*;
 pub mod abi;
@@ -58,12 +58,14 @@ pub trait WorldGenerator {
             self.import_funcs(resolve, id, &funcs, files)?;
         }
         funcs.clear();
+        types.clear();
 
         self.finish_imports(resolve, id, files)?;
 
-        // First generate bindings for any freestanding functions, if any. If
-        // these refer to types defined in the world they need to refer to the
-        // imported types generated above.
+        // First generate bindings for any resources exported directly from the
+        // world, and any freestanding functions, if any. If these refer to
+        // types defined in the world they need to refer to the imported types
+        // generated above, or to the exported resources.
         //
         // Interfaces are then generated afterwards so if the same interface is
         // both imported and exported the right types are all used everywhere.
@@ -72,10 +74,15 @@ pub trait WorldGenerator {
             match export {
                 WorldItem::Function(f) => funcs.push((unwrap_name(name), f)),
                 WorldItem::Interface { id, .. } => interfaces.push((name, id)),
-                WorldItem::Type { .. } => unreachable!(),
+                WorldItem::Type { id, .. } => types.push((unwrap_name(name), *id)),
             }
         }
-        if !funcs.is_empty() {
+        if !types.is_empty() {
+            self.export_types(resolve, id, &types, files)?;
+        }
+        // Note that exported resources need glue generated for them even if
+        // the world exports no functions.
+        if !funcs.is_empty() || !types.is_empty() {
             self.export_funcs(resolve, id, &funcs, files)?;
         }
 
@@ -151,6 +158,20 @@ pub trait WorldGenerator {
         types: &[(&str, TypeId)],
         files: &mut Files,
     ) -> Result<()>;
+
+    /// Called with the types exported directly from a world, which are always
+    /// resources. This is called before `export_funcs`, which receives the
+    /// constructors, methods, and static functions of these resources.
+    fn export_types(
+        &mut self,
+        resolve: &Resolve,
+        world: WorldId,
+        types: &[(&str, TypeId)],
+        files: &mut Files,
+    ) -> Result<()> {
+        let _ = (resolve, world, types, files);
+        bail!("resources exported directly from a world are not supported by this generator")
+    }
     fn finish(&mut self, resolve: &Resolve, world: WorldId, files: &mut Files) -> Result<()>;
 }
 

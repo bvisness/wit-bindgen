@@ -57,7 +57,7 @@ impl LanguageMethods for C {
         _config: &crate::config::WitConfig,
         _args: &[String],
     ) -> bool {
-        name.starts_with("unions.wit")
+        name.starts_with("unions.wit") || name.starts_with("world-export-resource")
     }
 
     fn codegen_test_variants(&self) -> &[(&str, &[&str])] {

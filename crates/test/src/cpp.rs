@@ -46,7 +46,7 @@ impl LanguageMethods for Cpp {
         _config: &crate::config::WitConfig,
         _args: &[String],
     ) -> bool {
-        name.starts_with("unions.wit")
+        name.starts_with("unions.wit") || name.starts_with("world-export-resource")
     }
 
     fn prepare(&self, runner: &mut Runner) -> anyhow::Result<()> {

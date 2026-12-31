@@ -1,0 +1,31 @@
+//@ wac = 'compose.wac'
+
+package test:world-export-resource;
+
+world test {
+  export resource counter {
+    constructor(start: u32);
+    get: func() -> u32;
+    add: func(other: borrow<counter>);
+    merge: static func(a: counter, b: counter) -> counter;
+  }
+
+  export double: func(c: counter) -> counter;
+  export sum: func(cs: list<borrow<counter>>) -> u32;
+  export num-dropped: func() -> u32;
+}
+
+world runner {
+  import resource counter {
+    constructor(start: u32);
+    get: func() -> u32;
+    add: func(other: borrow<counter>);
+    merge: static func(a: counter, b: counter) -> counter;
+  }
+
+  import double: func(c: counter) -> counter;
+  import sum: func(cs: list<borrow<counter>>) -> u32;
+  import num-dropped: func() -> u32;
+
+  export run: func();
+}
