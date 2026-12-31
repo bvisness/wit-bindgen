@@ -306,7 +306,10 @@ impl Bindgen for FunctionBindgen<'_, '_> {
         if src.is_empty() {
             self.blocks.push(expr);
         } else if operands.is_empty() {
-            self.blocks.push(format!("{{\n{}}}", &src[..]));
+            // `Source` only tracks one closing brace per line, so make sure
+            // this one isn't on the same line as another.
+            let newline = if src.ends_with('\n') { "" } else { "\n" };
+            self.blocks.push(format!("{{\n{}{newline}}}", &src[..]));
         } else {
             self.blocks.push(format!("{{\n{}\n{}\n}}", &src[..], expr));
         }
