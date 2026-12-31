@@ -165,6 +165,7 @@ impl WorldGenerator for CSharp {
 
                 TypeDefKind::Record(_)
                 | TypeDefKind::Variant(_)
+                | TypeDefKind::Union(_)
                 | TypeDefKind::Enum(_)
                 | TypeDefKind::Flags(_)
                 | TypeDefKind::Resource

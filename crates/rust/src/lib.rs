@@ -241,10 +241,10 @@ pub struct Opts {
     #[cfg_attr(feature = "clap", arg(long, short = 'd', value_name = "DERIVE"))]
     pub additional_derive_attributes: Vec<String>,
 
-    /// Variants and records to ignore when applying additional derive attributes.
+    /// Variants, unions, and records to ignore when applying additional derive attributes.
     ///
     /// These names are specified as they are listed in the wit file, i.e. in kebab case.
-    /// This feature allows some variants and records to use types for which adding traits will cause
+    /// This feature allows some variants, unions, and records to use types for which adding traits will cause
     /// compilation to fail, such as serde::Deserialize on wasi:io/streams.
     ///
     #[cfg_attr(feature = "clap", arg(long, value_name = "NAME"))]
@@ -258,7 +258,7 @@ pub struct Opts {
     /// carrying `@version` when the package is versioned. A selector matching
     /// nothing is an error, as with `with`.
     ///
-    /// Only records, variants, and enums are covered. Attributes are emitted
+    /// Only records, variants, unions, and enums are covered. Attributes are emitted
     /// verbatim on every form of the type, including the borrowed form under
     /// `ownership: Borrowing`, so an owned-only derive fails to compile there.
     ///
@@ -268,7 +268,7 @@ pub struct Opts {
     pub additional_type_attributes: Vec<(String, String)>,
 
     /// Extra attributes to emit on specific generated record fields and
-    /// enum/variant cases.
+    /// enum/variant/union cases.
     ///
     /// As `additional_type_attributes`, except the selector is a type's fully
     /// qualified name, a `.`, and the member name.
@@ -1280,6 +1280,7 @@ impl WorldGenerator for RustWasm {
                 // existing type.
                 TypeDefKind::Record(_)
                 | TypeDefKind::Variant(_)
+                | TypeDefKind::Union(_)
                 | TypeDefKind::Enum(_)
                 | TypeDefKind::Flags(_)
                 | TypeDefKind::Resource

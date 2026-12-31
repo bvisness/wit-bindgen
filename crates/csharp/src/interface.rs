@@ -16,7 +16,7 @@ use wit_parser::Param;
 use wit_parser::abi::AbiVariant;
 use wit_parser::{
     Docs, Enum, Flags, FlagsRepr, Function, FunctionKind, Handle, Int, InterfaceId, LiveTypes,
-    Record, Resolve, Result_, Tuple, Type, TypeDefKind, TypeId, TypeOwner, Variant, WorldId,
+    Record, Resolve, Result_, Tuple, Type, TypeDefKind, TypeId, TypeOwner, Union, Variant, WorldId,
     WorldKey,
 };
 
@@ -174,6 +174,7 @@ impl InterfaceGenerator<'_> {
                 self.type_map(type_id, typedef_name, key, value, &type_def.docs)
             }
             TypeDefKind::Variant(t) => self.type_variant(type_id, typedef_name, t, &type_def.docs),
+            TypeDefKind::Union(t) => self.type_union(type_id, typedef_name, t, &type_def.docs),
             TypeDefKind::Result(t) => self.type_result(type_id, typedef_name, t, &type_def.docs),
             TypeDefKind::Handle(_) => {
                 // Handles don't require a separate definition beyond what we already define for the corresponding
@@ -1887,6 +1888,10 @@ impl<'a> CoreInterfaceGenerator<'a> for InterfaceGenerator<'a> {
 
     fn type_tuple(&mut self, id: TypeId, _name: &str, _tuple: &Tuple, _docs: &Docs) {
         self.type_name(&Type::Id(id));
+    }
+
+    fn type_union(&mut self, _id: TypeId, _name: &str, _union: &Union, _docs: &Docs) {
+        todo!("union types")
     }
 
     fn type_variant(&mut self, _id: TypeId, name: &str, variant: &Variant, docs: &Docs) {

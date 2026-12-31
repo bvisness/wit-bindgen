@@ -647,6 +647,7 @@ fn find_futures_and_streams_in_type(resolve: &Resolve, ty: &Type, results: &mut 
                 find_futures_and_streams_in_type(resolve, ty, results);
             }
         }
+        TypeDefKind::Union(_) => todo!("union types"),
         TypeDefKind::Variant(variant) => {
             for case in &variant.cases {
                 if let Some(ty) = &case.ty {

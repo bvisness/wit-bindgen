@@ -2027,6 +2027,10 @@ impl<'a> InterfaceGenerator<'a> for DInterfaceGenerator<'a> {
         self.src.push_str(&format!("}}\n"));
     }
 
+    fn type_union(&mut self, _id: TypeId, _name: &str, _union: &Union, _docs: &Docs) {
+        todo!("union types")
+    }
+
     fn type_variant(&mut self, id: TypeId, name: &str, variant: &Variant, docs: &Docs) {
         let upper_name = name.to_upper_camel_case();
         let escaped_name = escape_d_identifier(&upper_name);
@@ -2971,6 +2975,9 @@ impl<'a, 'b> Bindgen for FunctionBindgen<'a, 'b> {
                 }
 
                 self.src.push_str("}\n");
+            }
+            abi::Instruction::UnionLower { .. } | abi::Instruction::UnionLift { .. } => {
+                todo!("union types")
             }
             abi::Instruction::VariantLift { variant, ty, .. } => {
                 let blocks = self

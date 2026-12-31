@@ -170,6 +170,7 @@ pub trait InterfaceGenerator<'a> {
     fn type_flags(&mut self, id: TypeId, name: &str, flags: &Flags, docs: &Docs);
     fn type_tuple(&mut self, id: TypeId, name: &str, tuple: &Tuple, docs: &Docs);
     fn type_variant(&mut self, id: TypeId, name: &str, variant: &Variant, docs: &Docs);
+    fn type_union(&mut self, id: TypeId, name: &str, union: &Union, docs: &Docs);
     fn type_option(&mut self, id: TypeId, name: &str, payload: &Type, docs: &Docs);
     fn type_result(&mut self, id: TypeId, name: &str, result: &Result_, docs: &Docs);
     fn type_enum(&mut self, id: TypeId, name: &str, enum_: &Enum, docs: &Docs);
@@ -204,6 +205,7 @@ where
         TypeDefKind::Tuple(tuple) => generator.type_tuple(id, name, tuple, &ty.docs),
         TypeDefKind::Enum(enum_) => generator.type_enum(id, name, enum_, &ty.docs),
         TypeDefKind::Variant(variant) => generator.type_variant(id, name, variant, &ty.docs),
+        TypeDefKind::Union(union) => generator.type_union(id, name, union, &ty.docs),
         TypeDefKind::Option(t) => generator.type_option(id, name, t, &ty.docs),
         TypeDefKind::Result(r) => generator.type_result(id, name, r, &ty.docs),
         TypeDefKind::List(t) => generator.type_list(id, name, t, &ty.docs),
@@ -240,7 +242,8 @@ pub trait AnonymousTypeGenerator<'a> {
             | TypeDefKind::Record(_)
             | TypeDefKind::Resource
             | TypeDefKind::Enum(_)
-            | TypeDefKind::Variant(_) => {
+            | TypeDefKind::Variant(_)
+            | TypeDefKind::Union(_) => {
                 unreachable!()
             }
             TypeDefKind::Type(t) => self.anonymous_type_type(id, t, &ty.docs),

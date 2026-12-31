@@ -120,11 +120,11 @@ impl LanguageMethods for MoonBit {
     fn should_fail_verify(
         &self,
         _runner: &Runner,
-        _name: &str,
+        name: &str,
         config: &crate::config::WitConfig,
         _args: &[String],
     ) -> bool {
-        config.error_context
+        config.error_context || name.starts_with("unions.wit")
     }
 
     fn verify(&self, runner: &Runner, verify: &crate::Verify) -> anyhow::Result<()> {

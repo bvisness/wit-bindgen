@@ -383,7 +383,10 @@ mod targeted_attributes {
             // used as both return and param, so `duplicate_if_necessary` generates
             // an owned `String` form and a borrowed `&str` form
             record label { text: string }
+            union token { number(u32), text(string) }
 
+            make-token: func() -> token;
+            use-token: func(t: token) -> u32;
             paint: func(c: color) -> color;
             draw: func(s: shape) -> shape;
             round: func(p: point) -> point;
@@ -403,6 +406,7 @@ mod targeted_attributes {
             "test:attrs/iface/color": [#[doc = "a primary color"] #[derive(Hash)]],
             "test:attrs/iface/shape": [#[derive(PartialEq)]],
             "test:attrs/iface/label": [#[derive(PartialEq, Eq)]],
+            "test:attrs/iface/token": [#[derive(PartialEq, Eq)]],
         },
         additional_member_attributes: {
             "test:attrs/iface/point.x": [#[allow(dead_code)]],
@@ -411,8 +415,29 @@ mod targeted_attributes {
             // `a-b` upper-camels to `AB`, so this matches only via the raw wit name
             "test:attrs/iface/shape.a-b": [#[allow(dead_code)]],
             "test:attrs/iface/label.text": [#[allow(dead_code)]],
+            "test:attrs/iface/token.text": [#[doc = "a textual token"]],
         },
     });
+
+    #[test]
+    fn unions_are_enums() {
+        use test::attrs::iface::{TokenParam, TokenResult};
+
+        // No wildcard arm, so this only compiles if these are all the cases.
+        fn describe(token: TokenResult) -> String {
+            match token {
+                TokenResult::Number(n) => n.to_string(),
+                TokenResult::Text(s) => s,
+            }
+        }
+        assert_eq!(describe(TokenResult::Number(3)), "3");
+        assert_eq!(describe(TokenResult::Text("hi".into())), "hi");
+
+        // The injected derives apply to both the owned and borrowed forms.
+        assert_eq!(TokenResult::Number(3), TokenResult::Number(3).clone());
+        assert_eq!(TokenParam::Text("hi"), TokenParam::Text("hi"));
+        assert_ne!(TokenParam::Text("hi"), TokenParam::Number(3));
+    }
 
     #[test]
     fn injected_derives_are_usable() {

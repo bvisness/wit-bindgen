@@ -5,7 +5,7 @@ use wit_parser::Param;
 pub use wit_parser::abi::{AbiVariant, FlatTypes, WasmSignature, WasmType};
 use wit_parser::{
     Alignment, ArchitectureSize, ElementInfo, Enum, Flags, FlagsRepr, Function, Handle, Int,
-    Record, Resolve, Result_, SizeAlign, Tuple, Type, TypeDefKind, TypeId, Variant, WorldId,
+    Record, Resolve, Result_, SizeAlign, Tuple, Type, TypeDefKind, TypeId, Union, Variant, WorldId,
     align_to_arch,
 };
 
@@ -505,6 +505,21 @@ def_instruction! {
             ty: TypeId,
         } : [1] => [1],
 
+        /// Same as `VariantLower`.
+        UnionLower {
+            union: &'a Union,
+            name: &'a str,
+            ty: TypeId,
+            results: &'a [WasmType],
+        } : [1] => [results.len()],
+
+        /// Same as `VariantLift`.
+        UnionLift {
+            union: &'a Union,
+            name: &'a str,
+            ty: TypeId,
+        } : [1] => [1],
+
         /// Pops an enum off the stack and pushes the `i32` representation.
         EnumLower {
             enum_: &'a Enum,
@@ -912,6 +927,10 @@ fn needs_deallocate(resolve: &Resolve, ty: &Type, what: Deallocate) -> bool {
                 .iter()
                 .filter_map(|t| t.ty.as_ref())
                 .any(|t| needs_deallocate(resolve, t, what)),
+            TypeDefKind::Union(u) => u
+                .cases
+                .iter()
+                .any(|c| needs_deallocate(resolve, &c.ty, what)),
             TypeDefKind::Option(t) => needs_deallocate(resolve, t, what),
             TypeDefKind::Result(t) => [&t.ok, &t.err]
                 .iter()
@@ -1639,6 +1658,15 @@ impl<'a, B: Bindgen> Generator<'a, B> {
                         name: self.resolve.types[id].name.as_deref().unwrap(),
                     });
                 }
+                TypeDefKind::Union(u) => {
+                    let results = self.lower_variant_arms(ty, u.cases.iter().map(|c| Some(&c.ty)));
+                    self.emit(&UnionLower {
+                        union: u,
+                        ty: id,
+                        results: &results,
+                        name: self.resolve.types[id].name.as_deref().unwrap(),
+                    });
+                }
                 TypeDefKind::Enum(enum_) => {
                     self.emit(&EnumLower {
                         enum_,
@@ -1850,6 +1878,20 @@ impl<'a, B: Bindgen> Generator<'a, B> {
                     );
                     self.emit(&VariantLift {
                         variant: v,
+                        ty: id,
+                        name: self.resolve.types[id].name.as_deref().unwrap(),
+                    });
+                }
+
+                TypeDefKind::Union(u) => {
+                    self.flat_for_each_variant_arm(
+                        ty,
+                        true,
+                        u.cases.iter().map(|c| Some(&c.ty)),
+                        Self::lift,
+                    );
+                    self.emit(&UnionLift {
+                        union: u,
                         ty: id,
                         name: self.resolve.types[id].name.as_deref().unwrap(),
                     });
@@ -2072,6 +2114,21 @@ impl<'a, B: Bindgen> Generator<'a, B> {
                     });
                 }
 
+                TypeDefKind::Union(u) => {
+                    self.write_variant_arms_to_memory(
+                        offset,
+                        addr,
+                        u.tag(),
+                        u.cases.iter().map(|c| Some(&c.ty)),
+                    );
+                    self.emit(&UnionLower {
+                        union: u,
+                        ty: id,
+                        results: &[],
+                        name: self.resolve.types[id].name.as_deref().unwrap(),
+                    });
+                }
+
                 TypeDefKind::Option(t) => {
                     self.write_variant_arms_to_memory(offset, addr, Int::U8, [None, Some(t)]);
                     self.emit(&OptionLower {
@@ -2283,6 +2340,20 @@ impl<'a, B: Bindgen> Generator<'a, B> {
                     });
                 }
 
+                TypeDefKind::Union(union) => {
+                    self.read_variant_arms_from_memory(
+                        offset,
+                        addr,
+                        union.tag(),
+                        union.cases.iter().map(|c| Some(&c.ty)),
+                    );
+                    self.emit(&UnionLift {
+                        union,
+                        ty: id,
+                        name: self.resolve.types[id].name.as_deref().unwrap(),
+                    });
+                }
+
                 TypeDefKind::Option(t) => {
                     self.read_variant_arms_from_memory(offset, addr, Int::U8, [None, Some(t)]);
                     self.emit(&OptionLift { payload: t, ty: id });
@@ -2487,6 +2558,18 @@ impl<'a, B: Bindgen> Generator<'a, B> {
                     });
                 }
 
+                TypeDefKind::Union(union) => {
+                    self.flat_for_each_variant_arm(
+                        ty,
+                        false,
+                        union.cases.iter().map(|c| Some(&c.ty)),
+                        |me, ty| me.deallocate(ty, what),
+                    );
+                    self.emit(&GuestDeallocateVariant {
+                        blocks: union.cases.len(),
+                    });
+                }
+
                 TypeDefKind::Option(t) => {
                     self.flat_for_each_variant_arm(ty, false, [None, Some(t)], |me, ty| {
                         me.deallocate(ty, what)
@@ -2625,6 +2708,19 @@ impl<'a, B: Bindgen> Generator<'a, B> {
                     );
                     self.emit(&GuestDeallocateVariant {
                         blocks: variant.cases.len(),
+                    });
+                }
+
+                TypeDefKind::Union(union) => {
+                    self.deallocate_indirect_variant(
+                        offset,
+                        addr,
+                        union.tag(),
+                        union.cases.iter().map(|c| Some(&c.ty)),
+                        what,
+                    );
+                    self.emit(&GuestDeallocateVariant {
+                        blocks: union.cases.len(),
                     });
                 }
 

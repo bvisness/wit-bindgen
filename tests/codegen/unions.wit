@@ -1,0 +1,135 @@
+//@ async = true
+
+// TODO: Add a runtime test in `tests/runtime/unions` once wasmtime supports
+// union types. For now unions only have codegen coverage.
+
+package foo:foo;
+
+interface shared {
+  resource blob;
+
+  union user-id {
+    name(string),
+    number(u32),
+  }
+}
+
+interface unions {
+  use shared.{blob, user-id};
+
+  resource stream-like;
+
+  record point {
+    x: u32,
+    y: u32,
+  }
+
+  enum color {
+    red,
+    green,
+  }
+
+  flags perms {
+    read,
+    write,
+  }
+
+  variant shape {
+    circle(f32),
+    named(string),
+    empty,
+  }
+
+  /// One case for each distinguishable kind.
+  union all-kinds {
+    num(u64),
+    str(string),
+    bytes(list<u8>),
+    obj(point),
+    res(blob),
+    other-res(own<stream-like>),
+  }
+
+  // Payload types that aren't covered above.
+  union enum-or-tuple {
+    e(color),
+    t(tuple<u8, string>),
+  }
+  union flags-or-list {
+    f(perms),
+    l(list<string>),
+  }
+  union variant-or-char {
+    v(shape),
+    c(char),
+  }
+  union map-or-bool {
+    m(map<string, u32>),
+    b(bool),
+  }
+
+  // Cases whose flat types need to be joined.
+  union float-or-string {
+    f(f32),
+    s(string),
+  }
+  union double-or-string {
+    d(f64),
+    s(string),
+  }
+  union long-or-point {
+    l(s64),
+    p(point),
+  }
+
+  // `Copy` in Rust.
+  union scalar {
+    n(s32),
+    p(point),
+  }
+
+  union single {
+    only(string),
+  }
+
+  union borrows {
+    a(borrow<blob>),
+    b(borrow<stream-like>),
+    s(string),
+  }
+
+  type all-kinds-alias = all-kinds;
+
+  record holder {
+    id: user-id,
+    s: scalar,
+  }
+
+  all-kinds-arg: func(x: all-kinds);
+  all-kinds-result: func() -> all-kinds;
+  alias-roundtrip: func(x: all-kinds-alias) -> all-kinds-alias;
+
+  enum-or-tuple-roundtrip: func(x: enum-or-tuple) -> enum-or-tuple;
+  flags-or-list-roundtrip: func(x: flags-or-list) -> flags-or-list;
+  variant-or-char-roundtrip: func(x: variant-or-char) -> variant-or-char;
+  map-or-bool-roundtrip: func(x: map-or-bool) -> map-or-bool;
+
+  joins: func(a: float-or-string, b: double-or-string, c: long-or-point)
+    -> tuple<float-or-string, double-or-string, long-or-point>;
+
+  scalar-roundtrip: func(x: scalar) -> scalar;
+  single-roundtrip: func(x: single) -> single;
+  borrows-arg: func(x: borrows);
+
+  used-roundtrip: func(x: user-id) -> user-id;
+  nested: func(a: list<user-id>, b: option<user-id>, c: holder)
+    -> tuple<list<user-id>, option<user-id>, holder>;
+  fallible: func() -> result<user-id, float-or-string>;
+
+  async-roundtrip: async func(x: all-kinds) -> all-kinds;
+}
+
+world my-world {
+  import unions;
+  export unions;
+}

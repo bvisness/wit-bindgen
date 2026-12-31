@@ -1088,6 +1088,7 @@ impl CppInterfaceGenerator<'_> {
             TypeDefKind::Tuple(tuple) => self.type_tuple(id, name, tuple, &ty.docs),
             TypeDefKind::Enum(enum_) => self.type_enum(id, name, enum_, &ty.docs),
             TypeDefKind::Variant(variant) => self.type_variant(id, name, variant, &ty.docs),
+            TypeDefKind::Union(union) => self.type_union(id, name, union, &ty.docs),
             TypeDefKind::Option(t) => self.type_option(id, name, t, &ty.docs),
             TypeDefKind::Result(r) => self.type_result(id, name, r, &ty.docs),
             TypeDefKind::List(t) => self.type_list(id, name, t, &ty.docs),
@@ -2317,6 +2318,7 @@ impl CppInterfaceGenerator<'_> {
                     self.r#gen.dependencies.needs_tuple = true;
                     String::from("std::tuple<") + &types + ">"
                 }
+                TypeDefKind::Union(_) => todo!("union types"),
                 TypeDefKind::Variant(_v) => {
                     let ty = &self.resolve.types[*id];
                     let guest_export = self.is_exported_type(ty);
@@ -2849,6 +2851,16 @@ impl<'a> wit_bindgen_core::InterfaceGenerator<'a> for CppInterfaceGenerator<'a> 
         _docs: &wit_bindgen_core::wit_parser::Docs,
     ) {
         // I assume I don't need to do anything ...
+    }
+
+    fn type_union(
+        &mut self,
+        _id: TypeId,
+        _name: &str,
+        _union: &wit_bindgen_core::wit_parser::Union,
+        _docs: &wit_bindgen_core::wit_parser::Docs,
+    ) {
+        todo!("union types")
     }
 
     fn type_variant(
@@ -3873,6 +3885,9 @@ impl<'a, 'b> Bindgen for FunctionBindgen<'a, 'b> {
                 }
                 self.src.push_str("}\n");
             }
+            abi::Instruction::UnionLower { .. } | abi::Instruction::UnionLift { .. } => {
+                todo!("union types")
+            }
             abi::Instruction::VariantLift { variant, ty, .. } => {
                 let blocks = self
                     .blocks
@@ -4730,6 +4745,7 @@ fn sort_types<'a>(
             // (like enums or aliases) are emitted before the resource.
             match &self.resolve.types[tid].kind {
                 TypeDefKind::Record(_) | TypeDefKind::Variant(_) | TypeDefKind::Resource => {}
+                TypeDefKind::Union(_) => todo!("union types"),
                 TypeDefKind::Option(inner) | TypeDefKind::List(inner) => {
                     self.visit_soft_type(inner);
                 }

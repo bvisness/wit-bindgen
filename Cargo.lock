@@ -1082,7 +1082,7 @@ name = "test-helpers"
 version = "0.0.0"
 dependencies = [
  "codegen-macro",
- "wasm-encoder 0.264.0",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
  "wit-bindgen-core",
  "wit-component",
  "wit-parser",
@@ -1333,8 +1333,7 @@ dependencies = [
 [[package]]
 name = "wasm-compose"
 version = "0.264.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "efacb402fe2b477d5b975c4f53064b5f89431c3ca0cbf050e03ee14ba3b234ff"
+source = "git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8#ed393c54fbeab503f2b1950e2165f64b5cf73dd8"
 dependencies = [
  "anyhow",
  "indexmap",
@@ -1344,9 +1343,9 @@ dependencies = [
  "serde_derive",
  "serde_yaml2",
  "smallvec",
- "wasm-encoder 0.264.0",
- "wasmparser 0.264.0",
- "wat",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
+ "wasmparser 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
+ "wat 1.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
 ]
 
 [[package]]
@@ -1366,7 +1365,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "574848c680febb315739f766586b322da8ef271572c495ff5504c780d5de40ad"
 dependencies = [
  "leb128fmt",
- "wasmparser 0.264.0",
+ "wasmparser 0.264.0 (registry+https://github.com/rust-lang/crates.io-index)",
+]
+
+[[package]]
+name = "wasm-encoder"
+version = "0.264.0"
+source = "git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8#ed393c54fbeab503f2b1950e2165f64b5cf73dd8"
+dependencies = [
+ "leb128fmt",
+ "wasmparser 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
 ]
 
 [[package]]
@@ -1391,13 +1399,12 @@ dependencies = [
 [[package]]
 name = "wasm-metadata"
 version = "0.264.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7835b37c16a0fb026135e368a75fd555c75329e38650fc2fb8f39bd34e2941f3"
+source = "git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8#ed393c54fbeab503f2b1950e2165f64b5cf73dd8"
 dependencies = [
  "anyhow",
  "indexmap",
- "wasm-encoder 0.264.0",
- "wasmparser 0.264.0",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
+ "wasmparser 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
 ]
 
 [[package]]
@@ -1420,6 +1427,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fef67d509e777f18cd3854c71b8ed194dec928860e306f620077d9b7c9b32224"
 dependencies = [
  "bitflags",
+ "indexmap",
+ "semver",
+]
+
+[[package]]
+name = "wasmparser"
+version = "0.264.0"
+source = "git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8#ed393c54fbeab503f2b1950e2165f64b5cf73dd8"
+dependencies = [
+ "bitflags",
  "hashbrown 0.17.2",
  "indexmap",
  "semver",
@@ -1436,7 +1453,19 @@ dependencies = [
  "leb128fmt",
  "memchr",
  "unicode-width 0.2.3",
- "wasm-encoder 0.264.0",
+ "wasm-encoder 0.264.0 (registry+https://github.com/rust-lang/crates.io-index)",
+]
+
+[[package]]
+name = "wast"
+version = "264.0.0"
+source = "git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8#ed393c54fbeab503f2b1950e2165f64b5cf73dd8"
+dependencies = [
+ "bumpalo",
+ "leb128fmt",
+ "memchr",
+ "unicode-width 0.2.3",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
 ]
 
 [[package]]
@@ -1445,7 +1474,15 @@ version = "1.264.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "503b6b35edf5f4dd672a2a3104a377744f340d65d10d4214546fe6892f956f93"
 dependencies = [
- "wast",
+ "wast 264.0.0 (registry+https://github.com/rust-lang/crates.io-index)",
+]
+
+[[package]]
+name = "wat"
+version = "1.264.0"
+source = "git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8#ed393c54fbeab503f2b1950e2165f64b5cf73dd8"
+dependencies = [
+ "wast 264.0.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
 ]
 
 [[package]]
@@ -1503,7 +1540,7 @@ dependencies = [
  "clap",
  "heck",
  "indexmap",
- "wasm-encoder 0.264.0",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
  "wasm-metadata 0.264.0",
  "wit-bindgen-core",
  "wit-component",
@@ -1516,7 +1553,7 @@ dependencies = [
  "anyhow",
  "clap",
  "env_logger",
- "wasm-encoder 0.264.0",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
  "wit-bindgen-c",
  "wit-bindgen-core",
  "wit-bindgen-cpp",
@@ -1551,7 +1588,7 @@ dependencies = [
  "heck",
  "indexmap",
  "test-helpers",
- "wasm-encoder 0.264.0",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
  "wasm-metadata 0.264.0",
  "wit-bindgen-c",
  "wit-bindgen-core",
@@ -1582,7 +1619,7 @@ dependencies = [
  "clap",
  "heck",
  "indexmap",
- "wasm-encoder 0.264.0",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
  "wasm-metadata 0.264.0",
  "wit-bindgen-core",
  "wit-component",
@@ -1673,9 +1710,9 @@ dependencies = [
  "wac-types",
  "wasi-preview1-component-adapter-provider",
  "wasm-compose",
- "wasm-encoder 0.264.0",
- "wasmparser 0.264.0",
- "wat",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
+ "wasmparser 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
+ "wat 1.264.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "wit-bindgen-csharp",
  "wit-component",
  "wit-parser",
@@ -1694,8 +1731,7 @@ dependencies = [
 [[package]]
 name = "wit-component"
 version = "0.264.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "098639bb161401c9ad8b97ba20203cbb016a4b11af5fdaa10c30c6801baf16e7"
+source = "git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8#ed393c54fbeab503f2b1950e2165f64b5cf73dd8"
 dependencies = [
  "anyhow",
  "bitflags",
@@ -1704,18 +1740,17 @@ dependencies = [
  "serde",
  "serde_derive",
  "serde_json",
- "wasm-encoder 0.264.0",
+ "wasm-encoder 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
  "wasm-metadata 0.264.0",
- "wasmparser 0.264.0",
- "wat",
+ "wasmparser 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
+ "wat 1.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
  "wit-parser",
 ]
 
 [[package]]
 name = "wit-parser"
 version = "0.264.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c62a5e118a3aa2d08948efed16b3ee18dfe5290bffdd8a6239f004e655c9e334"
+source = "git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8#ed393c54fbeab503f2b1950e2165f64b5cf73dd8"
 dependencies = [
  "anyhow",
  "hashbrown 0.17.2",
@@ -1727,7 +1762,7 @@ dependencies = [
  "serde_derive",
  "serde_json",
  "unicode-ident",
- "wasmparser 0.264.0",
+ "wasmparser 0.264.0 (git+https://github.com/bvisness/wasm-tools?rev=ed393c54fbeab503f2b1950e2165f64b5cf73dd8)",
 ]
 
 [[package]]

@@ -235,6 +235,11 @@ impl Types {
                     info |= self.optional_type_info(resolve, case.ty.as_ref());
                 }
             }
+            TypeDefKind::Union(u) => {
+                for case in u.cases.iter() {
+                    info |= self.type_info(resolve, &case.ty);
+                }
+            }
             TypeDefKind::List(ty) => {
                 info = self.type_info(resolve, ty);
                 info.has_list = true;
@@ -333,6 +338,15 @@ impl Types {
                     })
             }
             (TypeDefKind::Variant(_), _) => false,
+            (TypeDefKind::Union(ua), TypeDefKind::Union(ub)) => {
+                may_alias(a)
+                    && may_alias(b)
+                    && ua.cases.len() == ub.cases.len()
+                    && ua.cases.iter().zip(ub.cases.iter()).all(|(ca, cb)| {
+                        ca.name == cb.name && self.types_equal(resolve, &ca.ty, &cb.ty, may_alias)
+                    })
+            }
+            (TypeDefKind::Union(_), _) => false,
             (TypeDefKind::Enum(ea), TypeDefKind::Enum(eb)) => {
                 may_alias(a)
                     && may_alias(b)

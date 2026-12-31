@@ -1095,6 +1095,7 @@ fn is_prim_type_id(resolve: &Resolve, id: TypeId) -> bool {
         | TypeDefKind::Stream(_)
         | TypeDefKind::FixedLengthList(..)
         | TypeDefKind::Unknown => false,
+        TypeDefKind::Union(_) => todo!("union types"),
         TypeDefKind::Map(key, value) => is_prim_type(resolve, key) && is_prim_type(resolve, value),
     }
 }
@@ -1126,7 +1127,8 @@ pub fn push_ty_name(resolve: &Resolve, ty: &Type, src: &mut String) {
                 | TypeDefKind::Resource
                 | TypeDefKind::Flags(_)
                 | TypeDefKind::Enum(_)
-                | TypeDefKind::Variant(_) => {
+                | TypeDefKind::Variant(_)
+                | TypeDefKind::Union(_) => {
                     unimplemented!()
                 }
                 TypeDefKind::Tuple(t) => {
@@ -1402,6 +1404,7 @@ impl Return {
             | TypeDefKind::FixedLengthList(..)
             | TypeDefKind::Variant(_) => {}
 
+            TypeDefKind::Union(_) => todo!("union types"),
             TypeDefKind::Resource => todo!("return_single for resource"),
             TypeDefKind::Unknown => unreachable!(),
         }
@@ -1699,6 +1702,10 @@ void __wasm_export_{ns}_{snake}_dtor({ns}_{snake}_t* arg) {{
             self.src.h_defs("} val;\n");
         }
         self.finish_typedef_struct(id);
+    }
+
+    fn type_union(&mut self, _id: TypeId, _name: &str, _union: &Union, _docs: &Docs) {
+        todo!("union types")
     }
 
     fn type_enum(&mut self, id: TypeId, name: &str, enum_: &Enum, docs: &Docs) {
@@ -2061,6 +2068,8 @@ impl InterfaceGenerator<'_> {
                 }
                 self.src.c_helpers("}\n");
             }
+
+            TypeDefKind::Union(_) => todo!("union types"),
 
             TypeDefKind::Option(t) => {
                 self.src.c_helpers("if (ptr->is_some) {\n");
@@ -2824,6 +2833,8 @@ void {name}_return({return_ty}) {{
                         .as_ref()
                         .map_or(false, |ty| self.contains_droppable_borrow(ty))
                 }),
+
+                TypeDefKind::Union(_) => todo!("union types"),
 
                 TypeDefKind::Option(ty) => self.contains_droppable_borrow(ty),
 
@@ -4316,6 +4327,7 @@ pub fn is_arg_by_pointer(resolve: &Resolve, ty: &Type) -> bool {
         Type::Id(id) => match resolve.types[*id].kind {
             TypeDefKind::Type(t) => is_arg_by_pointer(resolve, &t),
             TypeDefKind::Variant(_) => true,
+            TypeDefKind::Union(_) => todo!("union types"),
             TypeDefKind::Option(_) => true,
             TypeDefKind::Result(_) => true,
             TypeDefKind::Enum(_) => false,

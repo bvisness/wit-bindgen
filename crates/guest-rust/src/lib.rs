@@ -686,8 +686,8 @@ extern crate std;
 ///     additional_derives: [PartialEq, Eq, Hash, Clone],
 ///
 ///     // Extra attributes to emit on specific generated types (records, variants,
-///     // and enums), rather than on all types like `additional_derives`. A type
-///     // is selected by its fully qualified name, written as in `with`.
+///     // unions, and enums), rather than on all types like `additional_derives`.
+///     // A type is selected by its fully qualified name, written as in `with`.
 ///     //
 ///     // By default this map is empty.
 ///     additional_type_attributes: {
@@ -695,7 +695,7 @@ extern crate std;
 ///     },
 ///
 ///     // Like `additional_type_attributes`, but for generated record fields and
-///     // enum/variant cases, selected by `<type-name>.member-name`.
+///     // enum/variant/union cases, selected by `<type-name>.member-name`.
 ///     //
 ///     // By default this map is empty.
 ///     additional_member_attributes: {
@@ -836,7 +836,7 @@ extern crate std;
 ///     // when exported functions are called.
 ///     disable_run_ctors_once_workaround: false,
 ///
-///     // Whether to generate unused `record`, `enum`, `variant` types.
+///     // Whether to generate unused `record`, `enum`, `variant`, `union` types.
 ///     // By default, they will not be generated unless they are used as input
 ///     // or return value of a function.
 ///     generate_unused_types: false,

@@ -711,6 +711,10 @@ impl Bindgen for FunctionBindgen<'_, '_> {
                 results,
             ),
 
+            Instruction::UnionLower { .. } | Instruction::UnionLift { .. } => {
+                todo!("union types")
+            }
+
             Instruction::OptionLower {
                 results: lowered_types,
                 payload,

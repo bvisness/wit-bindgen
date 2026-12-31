@@ -2326,6 +2326,20 @@ unsafe fn call_import(&mut self, _params: Self::ParamsLower, _results: *mut u8) 
         );
     }
 
+    fn print_typedef_union(&mut self, id: TypeId, union: &Union, docs: &Docs)
+    where
+        Self: Sized,
+    {
+        self.print_rust_enum(
+            id,
+            union
+                .cases
+                .iter()
+                .map(|c| (c.name.clone(), &c.docs, Some(&c.ty))),
+            docs,
+        );
+    }
+
     fn print_rust_enum<'b>(
         &mut self,
         id: TypeId,
@@ -3093,6 +3107,10 @@ impl<'a> {camel}Borrow<'a>{{
 
     fn type_variant(&mut self, id: TypeId, _name: &str, variant: &Variant, docs: &Docs) {
         self.print_typedef_variant(id, variant, docs);
+    }
+
+    fn type_union(&mut self, id: TypeId, _name: &str, union: &Union, docs: &Docs) {
+        self.print_typedef_union(id, union, docs);
     }
 
     fn type_option(&mut self, id: TypeId, _name: &str, payload: &Type, docs: &Docs) {

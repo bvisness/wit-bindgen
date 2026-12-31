@@ -48,12 +48,14 @@ futures = "0.3.31"
 macro-string = "0.3.0"
 
 wat = "1.264.0"
-wasmparser = "0.264.0"
-wasm-encoder = "0.264.0"
-wasm-metadata = { version = "0.264.0", default-features = false }
-wit-parser = "0.264.0"
-wit-component = "0.264.0"
-wasm-compose = "0.264.0"
+# TODO: Pinned to https://github.com/bytecodealliance/wasm-tools/pull/2869 for
+# `union` support. Update to a real version before merging.
+wasmparser = { version = "0.264.0", git = "https://github.com/bvisness/wasm-tools", rev = "ed393c54fbeab503f2b1950e2165f64b5cf73dd8" }
+wasm-encoder = { version = "0.264.0", git = "https://github.com/bvisness/wasm-tools", rev = "ed393c54fbeab503f2b1950e2165f64b5cf73dd8" }
+wasm-metadata = { version = "0.264.0", git = "https://github.com/bvisness/wasm-tools", rev = "ed393c54fbeab503f2b1950e2165f64b5cf73dd8", default-features = false }
+wit-parser = { version = "0.264.0", git = "https://github.com/bvisness/wasm-tools", rev = "ed393c54fbeab503f2b1950e2165f64b5cf73dd8" }
+wit-component = { version = "0.264.0", git = "https://github.com/bvisness/wasm-tools", rev = "ed393c54fbeab503f2b1950e2165f64b5cf73dd8" }
+wasm-compose = { version = "0.264.0", git = "https://github.com/bvisness/wasm-tools", rev = "ed393c54fbeab503f2b1950e2165f64b5cf73dd8" }
 
 wit-bindgen-core = { path = 'crates/core', version = '0.64.1' }
 wit-bindgen-c = { path = 'crates/c', version = '0.64.1' }

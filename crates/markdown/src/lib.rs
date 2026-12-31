@@ -368,7 +368,8 @@ impl InterfaceGenerator<'_> {
                     | TypeDefKind::Resource
                     | TypeDefKind::Flags(_)
                     | TypeDefKind::Enum(_)
-                    | TypeDefKind::Variant(_) => {
+                    | TypeDefKind::Variant(_)
+                    | TypeDefKind::Union(_) => {
                         // These types are always named, so we will have
                         // printed the name above, so we don't need to print
                         // the contents.
@@ -565,6 +566,10 @@ impl<'a> wit_bindgen_core::InterfaceGenerator<'a> for InterfaceGenerator<'a> {
             self.push_str("\n");
         }
         self.push_str("\n");
+    }
+
+    fn type_union(&mut self, _id: TypeId, _name: &str, _union: &Union, _docs: &Docs) {
+        todo!("union types")
     }
 
     fn type_variant(&mut self, _id: TypeId, name: &str, variant: &Variant, docs: &Docs) {

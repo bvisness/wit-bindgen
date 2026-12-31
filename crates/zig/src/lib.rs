@@ -416,6 +416,7 @@ impl<'a> Gen<'a> {
                     out.push(t);
                 }
             }
+            TypeDefKind::Union(_) => todo!("union types"),
             TypeDefKind::Map(k, v) => {
                 out.push(*k);
                 out.push(*v);
@@ -466,7 +467,10 @@ impl<'a> Gen<'a> {
                     }
                     _ => bail!("resource '{label}' has no interface"),
                 },
-                TypeDefKind::Future(_) | TypeDefKind::Stream(_) | TypeDefKind::Map(_, _) => {
+                TypeDefKind::Future(_)
+                | TypeDefKind::Stream(_)
+                | TypeDefKind::Map(_, _)
+                | TypeDefKind::Union(_) => {
                     bail!("unsupported type kind in '{label}'");
                 }
                 _ => {}
@@ -715,6 +719,7 @@ impl<'a> Gen<'a> {
                     TypeDefKind::Future(_)
                     | TypeDefKind::Stream(_)
                     | TypeDefKind::Map(_, _)
+                    | TypeDefKind::Union(_)
                     | TypeDefKind::Unknown => unreachable!(),
                 }
             }
@@ -907,6 +912,7 @@ impl<'a> Gen<'a> {
             | TypeDefKind::Future(_)
             | TypeDefKind::Stream(_)
             | TypeDefKind::Map(_, _)
+            | TypeDefKind::Union(_)
             | TypeDefKind::Unknown => unreachable!(),
         }
     }

@@ -26,6 +26,7 @@ impl LanguageMethods for Zig {
             || name.contains("future")
             || name.contains("stream")
             || name.contains("map")
+            || name.starts_with("unions.wit")
             || name.contains("resource-borrow-in-record")
             // Guest-exported resources and borrowed handles inside aggregates
             // are not yet supported by `wit-bindgen-zig`.

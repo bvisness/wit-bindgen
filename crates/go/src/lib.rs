@@ -16,7 +16,7 @@ use wit_bindgen_core::abi::{
 use wit_bindgen_core::wit_parser::{
     Alignment, ArchitectureSize, Docs, Enum, Flags, FlagsRepr, Function, FunctionKind, Handle, Int,
     InterfaceId, Package, PackageName, Param, Record, Resolve, Result_, SizeAlign, Tuple, Type,
-    TypeDefKind, TypeId, TypeOwner, Variant, WorldId, WorldKey,
+    TypeDefKind, TypeId, TypeOwner, Union, Variant, WorldId, WorldKey,
 };
 use wit_bindgen_core::{
     AsyncFilterSet, Direction, Files, InterfaceGenerator as _, Ns, WorldGenerator, uwriteln,
@@ -3124,6 +3124,10 @@ const (
             self.src,
             "{docs}type {name} = witTypes.Tuple{count}[{types}]"
         );
+    }
+
+    fn type_union(&mut self, _: TypeId, _name: &str, _union: &Union, _docs: &Docs) {
+        todo!("union types")
     }
 
     fn type_variant(&mut self, _: TypeId, name: &str, variant: &Variant, docs: &Docs) {

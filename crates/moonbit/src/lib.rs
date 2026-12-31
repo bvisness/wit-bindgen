@@ -15,8 +15,8 @@ use wit_bindgen_core::{
     wit_parser::{
         Alignment, ArchitectureSize, Docs, Enum, Flags, FlagsRepr, Function, Int, InterfaceId,
         LiftLowerAbi, LiveTypes, ManglingAndAbi, Param, Record, Resolve, ResourceIntrinsic,
-        Result_, SizeAlign, Tuple, Type, TypeDefKind, TypeId, Variant, WasmExport, WasmExportKind,
-        WasmImport, WorldId, WorldKey,
+        Result_, SizeAlign, Tuple, Type, TypeDefKind, TypeId, Union, Variant, WasmExport,
+        WasmExportKind, WasmImport, WorldId, WorldKey,
     },
 };
 
@@ -1221,6 +1221,10 @@ impl<'a> wit_bindgen_core::InterfaceGenerator<'a> for InterfaceGenerator<'a> {
         // Not needed. They will become `(T1, T2, ...)` in Moonbit
     }
 
+    fn type_union(&mut self, _id: TypeId, _name: &str, _union: &Union, _docs: &Docs) {
+        todo!("union types")
+    }
+
     fn type_variant(&mut self, _id: TypeId, name: &str, variant: &Variant, docs: &Docs) {
         print_docs(&mut self.src, docs);
 
@@ -1876,6 +1880,10 @@ impl Bindgen for FunctionBindgen<'_, '_> {
                 results,
                 false,
             ),
+
+            Instruction::UnionLower { .. } | Instruction::UnionLift { .. } => {
+                todo!("union types")
+            }
 
             Instruction::VariantLift { variant, ty, .. } => self.lift_variant(
                 &Type::Id(*ty),
@@ -3074,6 +3082,7 @@ fn type_contains_endpoint_fixed_length_list_combination(
                 inside_endpoint,
             )
         }),
+        TypeDefKind::Union(_) => todo!("union types"),
         TypeDefKind::Variant(variant) => variant
             .cases
             .iter()

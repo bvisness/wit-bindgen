@@ -42,11 +42,11 @@ impl LanguageMethods for Cpp {
     fn should_fail_verify(
         &self,
         _runner: &Runner,
-        _name: &str,
+        name: &str,
         _config: &crate::config::WitConfig,
         _args: &[String],
     ) -> bool {
-        false
+        name.starts_with("unions.wit")
     }
 
     fn prepare(&self, runner: &mut Runner) -> anyhow::Result<()> {
