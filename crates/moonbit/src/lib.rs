@@ -1104,7 +1104,7 @@ impl<'a> wit_bindgen_core::InterfaceGenerator<'a> for InterfaceGenerator<'a> {
             let export_name = self.resolve.wasm_export_name(
                 ManglingAndAbi::Legacy(LiftLowerAbi::Sync),
                 WasmExport::ResourceDtor {
-                    interface: self.interface.unwrap(),
+                    interface: self.interface,
                     resource: id,
                 },
             );
